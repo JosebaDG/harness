@@ -29,6 +29,8 @@
 # - en un PR, además, las líneas añadidas, nombres nuevos y mensajes de cada
 #   commit de la rama. En main mira el árbol y los commits recién llegados
 #   (de github.event.before a GITHUB_SHA), mensajes de squash incluidos.
+#   Si salta por un secreto, borrarlo no basta: se avisa y se rota
+#   (nucleo/README.md).
 #
 # Los patrones integrados usan clases de caracteres (por ejemplo [o]) para que
 # este archivo no se detecte a sí mismo. Nunca imprime lo encontrado ni los
