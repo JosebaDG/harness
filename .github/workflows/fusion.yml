@@ -21,6 +21,7 @@ on:
 permissions:
   contents: write        # fusionar
   pull-requests: write   # fusionar
+  checks: read           # leer las comprobaciones del commit (hace falta en repos privados)
   actions: write         # lanzar Pages después: una fusión con GITHUB_TOKEN no dispara los push
 
 jobs:
