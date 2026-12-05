@@ -2,7 +2,7 @@
 """Pruebas sin red de fusiona.py: las tres condiciones, el fork, el borrador y el título del squash."""
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-os.environ.setdefault("GITHUB_REPOSITORY", "duena/repo"); os.environ.setdefault("GITHUB_TOKEN", "x")
+os.environ["GITHUB_REPOSITORY"] = "duena/repo"; os.environ["GITHUB_TOKEN"] = "x"   # nunca el repo real
 import fusiona as f
 
 SHA = "a" * 40

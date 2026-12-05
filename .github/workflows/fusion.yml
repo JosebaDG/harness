@@ -25,6 +25,7 @@ permissions:
 
 jobs:
   fusion:
+    name: Fusión   # fusiona.py no cuenta los checks que empiezan así (no se espera a sí misma)
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'pull_request_review' && github.event.pull_request.head.repo.full_name == github.repository) ||
