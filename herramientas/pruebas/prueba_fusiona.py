@@ -43,6 +43,9 @@ caso("«pasa» de otro usuario: no", any("pasa" in x for x in falta(revs=[{"id":
     "commit_id": SHA, "state": "COMMENTED", "body": "Pasa.", "submitted_at": "2026-12-05T10:00:00Z"}])))
 caso("«pasa» sobre un commit viejo: no", any("pasa" in x for x in falta(revs=[{"id": 1, "user": {"login": "duena"}, "commit_id": "c" * 40,
     "state": "COMMENTED", "body": "Pasa.", "submitted_at": "2026-12-05T10:00:00Z"}])))
+caso("«Pasa una cosa…» no cuenta como pasa", not f.PASA.match("Pasa una cosa: el check falla, no lo fusiones"))
+caso("«pasa» suelto sin la revisión de lo público: no", not f.PASA.match("Pasa."))
+caso("los dos formatos de la revisión sí", bool(f.PASA.match("Revisión de lo público: pasa. Limpio.")) and bool(f.PASA.match("**Pasa.** Revisión de lo público: limpio.")))
 caso("«no pasa» no cuenta como pasa", not f.PASA.match("No pasa: hay un nombre"))
 caso("check en rojo: no", any("rojo" in x for x in falta(runs=[{"name": "Pruebas", "status": "completed", "conclusion": "failure"}])))
 caso("check sin terminar: no", any("sin terminar" in x for x in falta(runs=[{"name": "Pruebas", "status": "queued", "conclusion": None}])))

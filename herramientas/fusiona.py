@@ -2,7 +2,7 @@
 """Fusión automática de un PR cuando se cumplen las tres condiciones del registro, sin modelo.
 
   1. Visto bueno de lo público: una revisión del dueño del repo cuyo texto empieza por
-     «Revisión de lo público: pasa», hecha sobre el último commit del PR.
+     «Revisión de lo público: pasa» o «Pasa. Revisión de lo público», hecha sobre el último commit del PR.
   2. Comprobaciones en verde en ese mismo commit (todas terminadas, ninguna en rojo).
   3. Ninguna objeción abierta: ninguna revisión vigente que pida cambios y ningún comentario
      posterior al «pasa» que diga objeción, no pasa, espera, bloquea o no fusiones.
@@ -16,7 +16,9 @@ Entorno: GITHUB_TOKEN, GITHUB_REPOSITORY (dueño/repo), FUSION_SUFIJO (opcional)
 """
 import json, os, re, sys, urllib.request
 
-PASA = re.compile(r"^\s*\**\s*(Revisi[oó]n de lo p[uú]blico\s*:?\**\s*)?pasa\b", re.I)   # «Pasa. Revisión…» o «Revisión de lo público: pasa»
+# Solo los dos formatos de la revisión de lo público: «Revisión de lo público: pasa…» o «Pasa. Revisión de lo público…».
+# Un «pasa» suelto («Pasa una cosa…», «pasa» sin la revisión) no cuenta: todos firman con la misma cuenta.
+PASA = re.compile(r"^\s*\**\s*(Revisi[oó]n de lo p[uú]blico\s*:?\s*\**\s*pasa\b|pasa\s*[.!:]\s*\**\s*Revisi[oó]n de lo p[uú]blico)", re.I)
 OBJECION = re.compile(r"objeci[oó]n|\bno pasa\b|\bespera\b|\bbloque|no (lo )?fusion", re.I)
 VERDE = {"success", "neutral", "skipped"}
 
