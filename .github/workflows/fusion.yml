@@ -1,6 +1,8 @@
 name: Fusión
-# Fusiona sola un PR cuando se cumplen las tres condiciones: «pasa» de lo público del dueño sobre el último
-# commit, comprobaciones en verde en ese commit y ninguna objeción abierta (herramientas/fusiona.py).
+# NO fusiona: avisa. Cuando un PR cumple las tres condiciones («pasa» de lo público del dueño sobre el último
+# commit, comprobaciones en verde en ese commit y ninguna objeción abierta), pone la etiqueta «listo para fusionar»
+# y menciona al dueño una vez por commit (herramientas/fusiona.py, modo avisa). En un repo público solo la persona
+# pulsa fusionar: así se puede volver a repasar mientras no dispare la fusión, y Pages publica solo tras su clic.
 # Se mira al llegar una revisión y al terminar cada comprobación. Nunca para PR que vienen de un fork.
 on:
   pull_request_review:
@@ -14,15 +16,15 @@ on:
         description: 'Número del PR'
         required: true
       prueba:
-        description: 'Solo decir si se fusionaría'
+        description: 'Solo decir si está listo, sin etiquetar ni avisar'
         type: boolean
         default: true
 
 permissions:
-  contents: write        # fusionar
-  pull-requests: write   # fusionar
-  checks: read           # leer las comprobaciones del commit (hace falta en repos privados)
-  actions: write         # lanzar Pages después: una fusión con GITHUB_TOKEN no dispara los push
+  contents: read         # no fusiona: sin permiso de escribir en el repo
+  pull-requests: write   # etiqueta y comentario de aviso en el PR
+  issues: write          # crear la etiqueta «listo para fusionar» la primera vez
+  checks: read           # leer las comprobaciones del commit
 
 jobs:
   fusion:
@@ -47,15 +49,10 @@ jobs:
       - name: Espera a que terminen las demás comprobaciones
         if: github.event_name == 'pull_request_review'
         run: sleep 20
-      - id: f
-        name: Fusiona si se cumplen las tres condiciones
+      - name: Avisa si se cumplen las tres condiciones (no fusiona)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FUSION_MODO: avisa
           PR: ${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || inputs.pr }}
           PRUEBA: ${{ inputs.prueba && '--prueba' || '' }}
         run: python3 herramientas/fusiona.py "$PR" $PRUEBA
-      - name: Publica la web (Pages)
-        if: steps.f.outputs.fusionado == '1'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run pages.yml --ref "${{ github.event.repository.default_branch }}" -R "${{ github.repository }}"

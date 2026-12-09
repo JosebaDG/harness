@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pruebas sin red de fusiona.py: las tres condiciones, el fork, el borrador y el título del squash."""
+"""Pruebas sin red de fusiona.py: las tres condiciones, el fork, el borrador, el modo aviso (por defecto) y el squash."""
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 os.environ["GITHUB_REPOSITORY"] = "duena/repo"; os.environ["GITHUB_TOKEN"] = "x"   # nunca el repo real
@@ -61,6 +61,30 @@ caso("fork: nunca", any("fork" in x for x in falta(pr={"state": "open", "draft":
 caso("borrador: no", any("borrador" in x for x in falta(pr={"state": "open", "draft": True, "title": "t", "mergeable": True,
     "head": {"sha": SHA, "repo": {"full_name": "duena/repo"}}})))
 
+# Modo aviso (por defecto): nunca fusiona; etiqueta y una sola mención por commit.
+os.environ.pop("FUSION_MODO", None)
+ll = mundo(); sys.argv = ["fusiona.py", "7"]; f.main()
+caso("aviso: por defecto no fusiona", not [x for x in ll if x[0] == "PUT"])
+caso("aviso: pone la etiqueta", any(x[0] == "POST" and x[1].endswith("/labels") and x[2] == {"labels": [f.ETIQUETA]} for x in ll))
+av = [x for x in ll if x[0] == "POST" and x[1].endswith("/comments")]
+caso("aviso: menciona a la dueña una vez, con la marca del commit", len(av) == 1 and av[0][2]["body"].startswith("@duena ")
+     and (f.MARCA % SHA) in av[0][2]["body"])
+caso("aviso: su propio texto no cuenta como objeción", not f.OBJECION.search(av[0][2]["body"]) if av else False)
+ll = mundo(coms=[{"id": 5, "created_at": "2026-12-05T11:00:00Z", "body": "ya avisado " + f.MARCA % SHA}]); f.main()
+caso("aviso: no repite la mención en el mismo commit", not [x for x in ll if x[0] == "POST" and x[1].endswith("/comments")])
+pr_et = {"state": "open", "draft": False, "title": "t", "mergeable": True, "labels": [{"name": f.ETIQUETA}],
+         "head": {"sha": SHA, "repo": {"full_name": "duena/repo"}}}
+ll = mundo(pr=pr_et, revs=[]); f.main()
+caso("aviso: si deja de estar listo, quita la etiqueta y no avisa", any(x[0] == "DELETE" and "/labels/" in x[1] for x in ll)
+     and not [x for x in ll if x[0] == "POST"])
+ll = mundo(); sys.argv = ["fusiona.py", "7", "--prueba"]; f.main()
+caso("aviso --prueba no escribe nada", all(x[0] == "GET" for x in ll))
+os.environ["FUSION_MODO"] = "otro"
+try: mundo(); sys.argv = ["fusiona.py", "7"]; f.main(); caso("modo desconocido: se niega", False)
+except SystemExit: caso("modo desconocido: se niega", True)
+
+# Modo fusiona (repos privados): squash con sha fijo.
+os.environ["FUSION_MODO"] = "fusiona"
 ll = mundo(); sys.argv = ["fusiona.py", "7"]; f.main()
 m = [x for x in ll if x[0] == "PUT"]
 caso("squash con sha fijo y título terminado en (agente)", m and m[0][2]["merge_method"] == "squash" and m[0][2]["sha"] == SHA

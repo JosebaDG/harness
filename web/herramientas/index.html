@@ -40,11 +40,13 @@
 </li>
 <li><strong><code>prueba-web.py</code></strong>: prueba de accesibilidad (axe-core, WCAG 2.2 AA) y de móvil para una web estática, en una carpeta o ya publicada. Las páginas y el selector del texto que debe caber en pantalla van por argumento. Sale con 1 si algo falla. Necesita Playwright y axe-core; la orden exacta está en su ayuda: <code>python3 prueba-web.py --help</code>.
 </li>
-<li><strong><code>fusiona.py</code></strong>: fusiona solo, sin modelo, un PR que cumple las tres condiciones: «pasa» de lo público del dueño del repo sobre el último commit, comprobaciones en verde en ese commit y ninguna objeción abierta. Nunca fusiona un borrador ni un PR que venga de un fork. Squash con el título terminado en «(agente)». Lo lanza la Action <code>fusion.yml</code>; a mano: <code>python3 fusiona.py N --prueba</code> dice qué falta sin fusionar.
+<li><strong><code>fusiona.py</code></strong>: sin modelo, mira si un PR cumple las tres condiciones: «pasa» de lo público del dueño del repo sobre el último commit, comprobaciones en verde en ese commit y ninguna objeción abierta. Por defecto (modo <code>avisa</code>) <strong>no fusiona</strong>: pone la etiqueta «listo para fusionar» y menciona al dueño una vez por commit, y la persona pulsa fusionar; si deja de cumplirse, quita la etiqueta. Con <code>FUSION_MODO=fusiona</code> (pensado para repos privados) fusiona con squash y el título terminado en «(agente)». Nunca actúa sobre un borrador ni un PR que venga de un fork. Lo lanza la Action <code>fusion.yml</code> (en modo aviso); a mano: <code>python3 fusiona.py N --prueba</code> dice qué falta sin escribir nada.
 </li>
 <li><strong><code>pruebas/prueba_equipo.py</code></strong>: pruebas sin red de <code>equipo.py</code>, que pasa la Action de pruebas en cada PR.
 </li>
-<li><strong><code>pruebas/prueba_fusiona.py</code></strong>: pruebas sin red de <code>fusiona.py</code> (las tres condiciones, fork, borrador y título).
+<li><strong><code>ronda.py</code></strong>: la ronda de un agente en una sola llamada: hace <code>equipo.py bandeja</code> y lee con tope cada hilo donde le toca actuar. Sin nada que hacer, dice «FIN DE RONDA» y termina. Uso: <code>EQUIPO_CFG=&lt;config&gt; python3 ronda.py [ruta a equipo.py] [--mensajes K]</code>.
+</li>
+<li><strong><code>pruebas/prueba_fusiona.py</code></strong>: pruebas sin red de <code>fusiona.py</code> (las tres condiciones, fork, borrador, el modo aviso y el título del squash).
 </li></ul>
 <h2 id="configuración-de-equipopy">Configuración de <code>equipo.py</code></h2>
 <p>Un JSON en <code>~/.config/equipo/config.json</code> (o donde diga <code>EQUIPO_CFG</code>):</p>
