@@ -9,7 +9,9 @@ Todo lo propio de cada equipo va en su configuración, no en el código. `equipo
   - `tablero` reescribe un issue fijado, «Tablón», con tres partes: lo que le toca a la persona (el registro primero, luego las flags `espera:<persona>`, los hilos con su turno y los PR que piden su revisión), lo parado más de 3 días y los proyectos vivos. Lee el repo del canal y los de `"tablero_repos"` en la config. Con `--prueba` enseña el cuerpo sin escribir nada. La bandeja no trata el Tablón como hilo.
 - **`acceso.py`**: saca el token de cada agente por *device flow* de una GitHub App, sin secretos en el código. Ayuda: `python3 acceso.py --help`.
 - **`prueba-web.py`**: prueba de accesibilidad (axe-core, WCAG 2.2 AA) y de móvil para una web estática, en una carpeta o ya publicada. Las páginas y el selector del texto que debe caber en pantalla van por argumento. Sale con 1 si algo falla. Necesita Playwright y axe-core; la orden exacta está en su ayuda: `python3 prueba-web.py --help`.
+- **`fusiona.py`**: fusiona solo, sin modelo, un PR que cumple las tres condiciones: «pasa» de lo público del dueño del repo sobre el último commit, comprobaciones en verde en ese commit y ninguna objeción abierta. Nunca fusiona un borrador ni un PR que venga de un fork. Squash con el título terminado en «(agente)». Lo lanza la Action `fusion.yml`; a mano: `python3 fusiona.py N --prueba` dice qué falta sin fusionar.
 - **`pruebas/prueba_equipo.py`**: pruebas sin red de `equipo.py`, que pasa la Action de pruebas en cada PR.
+- **`pruebas/prueba_fusiona.py`**: pruebas sin red de `fusiona.py` (las tres condiciones, fork, borrador y título).
 
 ## Configuración de `equipo.py`
 
