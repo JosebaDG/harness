@@ -93,7 +93,8 @@ def avisa(n, pr, falta, tit, prueba):
     if not any((MARCA % sha) in (c.get("body") or "") for c in coms):
         api("POST", "/issues/%d/comments" % n, {"body": (
             "@%s Listo para fusionar: comprobaciones en verde, «pasa» de lo público sobre `%s` y nadie ha puesto pegas "
-            "después. Nadie fusiona por ti: cuando quieras, pulsa «Squash and merge». Título sugerido: «%s».\n\n%s"
+            "después. Nadie fusiona por ti: lo pulsas tú cuando quieras.\n\n"
+            "Al fusionar, usa la flecha ▾ del botón → «Squash and merge», con el título «%s», y borra la rama.\n\n%s"
             ) % (quien, sha[:7], tit, MARCA % sha)})
         hecho.append("Aviso a @%s" % quien)
     else: hecho.append("Ya avisado para %s" % sha[:7])
