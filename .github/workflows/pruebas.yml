@@ -48,5 +48,8 @@ jobs:
       - name: Pruebas sin red de fusiona.py
         run: python herramientas/pruebas/prueba_fusiona.py
 
+      - name: Pruebas sin red de ronda.py
+        run: python herramientas/pruebas/prueba_ronda.py
+
       - name: prueba-web.py arranca
         run: python herramientas/prueba-web.py --help > /dev/null

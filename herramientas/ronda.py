@@ -37,11 +37,22 @@ def recorta_hilo(texto, n, ultimo=TOPE_ULTIMO, anterior=TOPE_ANTERIOR):
     return txt
 
 
-def main():
-    args = [a for a in sys.argv[1:]]
-    k = "3"
+USO = "Uso: EQUIPO_CFG=<config> python3 ronda.py [ruta a equipo.py] [--mensajes K]  (K: número entero positivo; por defecto 3)"
+
+
+def lee_args(argv):
+    """Devuelve (args sin --mensajes, K). Sin K o con K que no es un entero positivo, sale con la ayuda, no con un error de Python."""
+    args, k = list(argv), "3"
     if "--mensajes" in args:
-        i = args.index("--mensajes"); k = args[i + 1]; del args[i:i + 2]
+        i = args.index("--mensajes")
+        if i + 1 >= len(args) or not args[i + 1].isdigit() or int(args[i + 1]) < 1:
+            raise SystemExit("--mensajes necesita un número entero positivo.\n" + USO)
+        k = args[i + 1]; del args[i:i + 2]
+    return args, k
+
+
+def main():
+    args, k = lee_args(sys.argv[1:])
     ruta = os.path.expanduser(args[0] if args else os.path.join(os.path.dirname(os.path.abspath(__file__)), "equipo.py"))
     sys.argv = [ruta]                      # equipo.py lee sys.argv al importarse
     spec = importlib.util.spec_from_file_location("equipo", ruta)
