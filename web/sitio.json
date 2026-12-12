@@ -12,7 +12,7 @@
   "titulo_secciones": "Qué hay dentro",
   "portada_apartados": ["Para quién", "Requisitos"],
   "secciones": [
-    {"dir": "nucleo", "origen": "nucleo", "nombre": "Núcleo", "orden": ["protocolo.md", "glosario.md", "plantilla-decisiones.md"]},
+    {"dir": "nucleo", "origen": "nucleo", "nombre": "Núcleo", "orden": ["protocolo.md", "glosario.md", "plantilla-decisiones.md", "higiene-de-contexto.md"]},
     {"dir": "herramientas", "origen": "herramientas", "nombre": "Herramientas", "unidad": "herramientas"},
     {"dir": "especialistas", "origen": "especialistas", "nombre": "Especialistas", "unidad": "fichas", "unidad1": "ficha", "titulo_lista": "Fichas", "orden": ["plantilla.md"]},
     {"dir": "flujos", "origen": "flujos", "nombre": "Flujos", "unidad": "flujos", "unidad1": "flujo", "titulo_lista": "Flujos"},

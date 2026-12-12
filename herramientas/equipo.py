@@ -674,7 +674,8 @@ def main():
             quieto = time.time() - calendar.timegm(time.strptime(i["updated_at"], "%Y-%m-%dT%H:%M:%SZ"))
             for l in lineas_fecha(h, yo):
                 nada = False; print(l)
-            if h["resp"] == yo and not h["turno"] and not fecha_hasta(h["labs"]) and quieto > DIAS_PARADO * 86400:
+            if h["resp"] == yo and not h["turno"] and not fecha_hasta(h["labs"]) and not set(h["labs"]) & set(NO_ACTIVO) \
+                    and quieto > DIAS_PARADO * 86400:   # lo aparcado no despierta a nadie
                 nada = False; print("PARADO #%d %s: sin turno ni mensajes en %d días. Ciérralo con acta o dale turno" % (h["n"], h["titulo"], DIAS_PARADO))
             if h["resp"] == yo and h["turno"] == HUMANO and h["ultimo"] != HUMANO and st.get(str(h["n"])) != h["ult_id"]:
                 nada = False; print("AVISAR A %s #%d %s (espera su respuesta)" % (HUMANO.upper(), h["n"], h["titulo"]))
