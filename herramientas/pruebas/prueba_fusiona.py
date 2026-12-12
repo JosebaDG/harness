@@ -69,6 +69,8 @@ caso("aviso: pone la etiqueta", any(x[0] == "POST" and x[1].endswith("/labels") 
 av = [x for x in ll if x[0] == "POST" and x[1].endswith("/comments")]
 caso("aviso: menciona a la dueña una vez, con la marca del commit", len(av) == 1 and av[0][2]["body"].startswith("@duena ")
      and (f.MARCA % SHA) in av[0][2]["body"])
+caso("aviso: recuerda Squash and merge con la flecha, título con sufijo y borrar la rama", bool(av) and all(
+    t in av[0][2]["body"] for t in ("▾", "«Squash and merge»", "(agente)»", "borra la rama")))
 caso("aviso: su propio texto no cuenta como objeción", not f.OBJECION.search(av[0][2]["body"]) if av else False)
 ll = mundo(coms=[{"id": 5, "created_at": "2026-12-05T11:00:00Z", "body": "ya avisado " + f.MARCA % SHA}]); f.main()
 caso("aviso: no repite la mención en el mismo commit", not [x for x in ll if x[0] == "POST" and x[1].endswith("/comments")])
